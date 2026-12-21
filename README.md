@@ -1,24 +1,24 @@
-## Banking Transaction Request-Response UI
+## Banking-Application_Repository-Based-Database-Management
+
+This is a digram describing structures of this project.
+
+  
+
+![Project Architecture](project-architecture.png)
+
+###   
 
 ### Project Overview
 
-This project is a Maven-based banking application that provides a user interface for sending HTTP requests and displaying API responses related to transactions, accounts, and customers.
+From project Banking Transaction Request Response UI - a Maven project providing an user interface to send request & receive response between frontend & backend, this project implements changes using Entity, Repository, Transaction to manage the way application sends statement to database, it is shorter in LOC.
 
 The application follows a layered architecture:
 
--   UI: Sends HTTP requests and displays responses.
--   Spring Boot: Handles REST API endpoints.
--   Service: Implements business logic.
--   JDBC: Manages database operations.
--   MySQL: Stores banking data.
+-   Frontend: Sends HTTP requests and displays responses.
+-   Backend: Controllers, Services, Repository, Entity
+-   Database: MySQL, Flyway
 
-### Project Structure
-
--   src/main/java/ – Backend Java source code.
--   src/main/resources/ – Frontend UI and application resources.
--   [sqlscript](https://github.com/kieudieungan5/Banking-Transaction-Request-Response-UI/blob/b2d5e11/sqlscript) - SQL scripts for database initialization.
-
-### Database Configuration
+### Steps to run this
 
 #### 1. Prerequisites
 
@@ -41,15 +41,13 @@ Copy the example environment file:
 cp database.env.example database.env
 ```
 
-Open `database.env` with your MySQL credentials:
+Open `database.env` & Replace the sample values with personal MySQL configuration.
 
 ```properties
 DB_URL=jdbc:mysql://127.0.0.1:3306/digital_bank
 DB_USERNAME=your_username
 DB_PASSWORD=your_password
 ```
-
-Replace the sample values with your own MySQL configuration.
 
 #### 4. Configure IntelliJ IDEA
 
@@ -61,5 +59,4 @@ Replace the sample values with your own MySQL configuration.
 
 #### 5. Run the Application
 
-Start the Spring Boot application from IntelliJ IDEA.
-Open the frontend by navigating to src/main/resources/static and opening [(index.html)]((https://github.com/kieudieungan5/Banking-Transaction-Request-Response-UI/blob/b2d5e11/src/main/resources/static/index.html)) in your browser.
+Start the Spring Boot application from IntelliJ IDEA. Open the frontend by navigating to src/main/resources/static and opening [(index.html)]((https://github.com/kieudieungan5/Banking-Transaction-Request-Response-UI/blob/b2d5e11/src/main/resources/static/index.html)) in your browser.

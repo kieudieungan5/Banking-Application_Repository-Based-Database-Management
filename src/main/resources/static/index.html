@@ -85,7 +85,7 @@
                         <div class="card-body text-center">
                             <i class="fa-solid fa-magnifying-glass-dollar fa-lg"></i>
                             <h5 class="card-title">Tra cứu tài khoản</h5>
-                            <p class="card-text text-secondary">Theo mã khách hàng</p>
+                            <p class="card-text text-secondary">Theo mã khách hàng | số tài khoản</p>
                         </div>
                     </div>
                 </div>
@@ -95,12 +95,34 @@
                         <div class="card-body text-center">
                             <i class="fa-solid fa-user fa-lg"></i>
                             <h5 class="card-title">Tra cứu khách hàng</h5>
-                            <p class="card-text text-secondary">Theo số tài khoản</p>
+                            <p class="card-text text-secondary">Theo mã khách hàng | số tài khoản</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4 m-4">
+                <div class="col-6">
+                    <div class="card" data-bs-toggle="modal" data-bs-target="#accountCreationModal">
+                        <div class="card-body text-center">
+                            <i class="fa-solid fa-plus fa-lg"></i>
+                            <h5 class="card-title">Thêm tài khoản mới</h5>
+                            <p class="card-text text-secondary">Theo mã khách hàng | số tài khoản</p>
                         </div>
                     </div>
                 </div>
 
+                <div class="col-6">
+                    <div class="card" data-bs-toggle="modal" data-bs-target="#customerCreationModal">
+                        <div class="card-body text-center">
+                            <i class="fa-solid fa-user fa-plus fa-lg"></i>
+                            <h5 class="card-title">Thêm khách hàng mới</h5>
+                            <p class="card-text text-secondary">Theo mã khách hàng & tên khách hàng</p>
+                        </div>
+                    </div>
+                </div>
             </div>
+
         </div>
 
 <!--    Form nhập thông tin chuyển tiền-->
@@ -135,6 +157,7 @@
                                        id="transferAccountDestination"
                                        name="accountDestination"
                                         placeholder="Nhập số tài khoản nhận">
+
                             </div>
                             <div class="mb-3">
                                 <label class="form-label">Số tiền chuyển</label>
@@ -180,7 +203,7 @@
                                         placeholder="Nhập số tài khoản nạp">
                             </div>
                             <div class="mb-3">
-                                <label class="form-label">Số tiền chuyển</label>
+                                <label class="form-label">Số tiền nạp</label>
                                 <input type="text" class="form-control"
                                        id="depositAmount"
                                        name="mount"
@@ -252,9 +275,14 @@
                     <div class="modal-body">
                         <form id="historyForm">
                             <div class="mb-3">
-                                <label class="form-label">Số tài khoản tra cứu</label>
+                                <label class="form-label">Tìm theo mã khách hàng</label>
                                 <input type="text" class="form-control"
-                                       id="accountToRequestTransactionHistories"
+                                       id="customerIdToRequestTransactionHistories"
+                                       name="customerId"
+                                       placeholder="Nhập mã khách hàng">
+                                <label class="form-label">Tìm theo số tài khoản</label>
+                                <input type="text" class="form-control"
+                                       id="accountNumberToRequestTransactionHistories"
                                        name="accountNumber"
                                         placeholder="Nhập số tài khoản">
                             </div>
@@ -283,11 +311,16 @@
                     <div class="modal-body">
                         <form id="accountForm">
                             <div class="mb-3">
-                                <label class="form-label">Mã Khách hàng tra cứu</label>
+                                <label class="form-label">Tra cứu theo Mã Khách hàng</label>
                                 <input type="text" class="form-control"
                                        id="customerIdToRequestAccount"
                                        name="customerId"
                                         placeholder="Nhập mã khách hàng">
+                                <label class="form-label">Tra cứu theo Số tài khoản</label>
+                                <input type="text" class="form-control"
+                                       id="accountNumberToRequestAccount"
+                                       name="accountNumber"
+                                        placeholder="Nhập số tài khoản">
                             </div>
                             <button type="submit" class="btn btn-success w-100">
                                 Thực hiện
@@ -312,6 +345,11 @@
                     <div class="modal-body">
                         <form id="customerForm">
                             <div class="mb-3">
+                                <label class="form-label">Mã khách hàng</label>
+                                <input type="text" class="form-control"
+                                       id="customerIdToRequestCustomer"
+                                       name="customerId"
+                                       placeholder="Nhập mã khách hàng">
                                 <label class="form-label">Số tài khoản</label>
                                 <input type="text" class="form-control"
                                        id="accountNumberToRequestCustomer"
@@ -323,6 +361,70 @@
                             </button>
                         </form>
                         <p id="customerResult"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+<!--    Form nhập thông tin tạo tài khoản mới-->
+        <div class="modal fade" id="accountCreationModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Thêm tài khoản mới</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="accountCreationForm">
+                            <div class="mb-3">
+                                <label class="form-label">Mã khách hàng</label>
+                                <input type="text" class="form-control"
+                                       id="customerIdToCreateAccount"
+                                       name="customerId"
+                                       placeholder="Nhập mã khách hàng">
+                                <label class="form-label">Số tài khoản</label>
+                                <input type="text" class="form-control"
+                                       id="accountNumberToCreateAccount"
+                                       name="accountNumber"
+                                        placeholder="Nhập số tài khoản">
+                            </div>
+                            <button type="submit" class="btn btn-success w-100">
+                                Tạo mới
+                            </button>
+                        </form>
+                        <p id="accountCreationResult"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+<!--    Form nhập thông tin thêm khách hàng mới-->
+        <div class="modal fade" id="customerCreationModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Thêm khách hàng mới</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="customerCreationForm">
+                            <div class="mb-3">
+                                <label class="form-label">Mã khách hàng</label>
+                                <input type="text" class="form-control"
+                                       id="customerIdToAddCustomer"
+                                       name="customerId"
+                                       placeholder="Nhập mã khách hàng">
+                                <label class="form-label">Tên khách hàng</label>
+                                <input type="text" class="form-control"
+                                       id="customerNameToAddCustomer"
+                                       name="accountName"
+                                        placeholder="Nhập tên khách hàng">
+                            </div>
+                            <button type="submit" class="btn btn-success w-100">
+                                Tạo mới
+                            </button>
+                        </form>
+                        <p id="customerCreationResult"></p>
                     </div>
                 </div>
             </div>

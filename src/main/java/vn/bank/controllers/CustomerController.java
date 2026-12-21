@@ -1,53 +1,82 @@
 package vn.bank.controllers;
 
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-import vn.bank.digitalbank.exceptions.BusinessException;
-import vn.bank.digitalbank.exceptions.DatabaseConnectionException;
-import vn.bank.digitalbank.exceptions.DatabaseOperationException;
-import vn.bank.digitalbank.models.Customer;
-import vn.bank.digitalbank.services.CustomerService;
-import vn.bank.dts.CustomerSearchResult;
+import org.springframework.web.bind.annotation.*;
+import vn.bank.datas.CustomerServiceResult;
+import vn.bank.services.CustomerService;
 
 /**
- * Web server receives HTTP request.
- * Spring MVC extracts request data and dispatches the request to the appropriate Controller method.
- * Controller invokes the program's business logic and receives the result.
- * Spring MVC converts the returned Java object into transferable data & write to HTTP response body.
- * Web server sends HTTP response containing data to the UI.
- * This class solves HTTP requests sent to API
+ * This class handles HTTP requests about customer.
  */
+
+@CrossOrigin(origins = "http://localhost:63342") //Allow Origin "http://localhost:63342" from browser read response
 @RestController
-// Accept requests from port 63342
-@CrossOrigin(origins = "http://localhost:63342")
+@RequestMapping("/api/customer")
 public class CustomerController {
 
-    // Mapping request about customer that have method "GET" & endpoint "/api/customer"
-    @GetMapping("/api/customer")
-    public CustomerSearchResult getCustomer(
+    /**
+     * Object provides customer-related service.
+     */
+    private final CustomerService customerService;
+
+    /**
+     * Construct an CustomerController.
+     *
+     * @param customerService Object CustomerService
+     */
+    public CustomerController(CustomerService customerService) {
+        this.customerService = customerService;
+    }
+
+    /**
+     * Handle customer search requests with HTTP method GET & URL parameter "action=searchByAccount".
+     * Example: GET /api/customer?action=searchByAccount&accountNumber=123456
+     *
+     * @param accountNumber Number of account
+     * @return CustomerServiceResult Object contains result
+     */
+
+    @GetMapping(params = "action=searchByAccount")
+    public CustomerServiceResult searchCustomerByAccount(
             @RequestParam String accountNumber) {
-        try {
-            Customer customer = CustomerService.getCustomerByAccount(accountNumber);
 
-            return new CustomerSearchResult(customer != null,
-                    customer == null
-                            ? "No customer"
-                            : "Get customer success",
-                    customer == null
-                            ? null
-                            : customer.getCustomerId());
+        return customerService.getCustomerByAccountNumber(accountNumber);
 
-        } catch (DatabaseOperationException |
-                BusinessException |
-                DatabaseConnectionException exc) {
+    }
 
-            return new CustomerSearchResult(false,
-                    exc.getMessage(),
-                    null);
+    /**
+     * Handle customer search requests with HTTP method GET & URL parameter "action=searchById".
+     * Example: GET /api/customer?action=searchById&customerId=123456789123
+     *
+     * @param customerId ID of customer
+     * @return CustomerServiceResult Object contains result
+     */
 
-        }
+    @GetMapping(params = "action=searchById")
+    public CustomerServiceResult searchCustomerById(
+            @RequestParam String customerId
+    ) {
+
+        return customerService.getCustomerByCustomerId(customerId);
+
+    }
+
+    /**
+     * Handle customer create requests with HTTP method POST & URL parameter "action=create".
+     * Example: GET /api/customer?action=create&customerId=123456789123&name=Nga
+     *
+     * @param customerId ID of customer
+     * @param customerName Name of customer
+     * @return CustomerServiceResult Object contains result
+     */
+
+    @PostMapping(params = "action=create")
+    public CustomerServiceResult createCustomer(
+            @RequestParam String customerId,
+            @RequestParam String customerName
+    ) {
+
+        return customerService.createCustomer(customerId, customerName);
+
     }
 
 }

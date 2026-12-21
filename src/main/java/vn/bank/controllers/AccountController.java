@@ -1,54 +1,82 @@
 package vn.bank.controllers;
 
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-import vn.bank.digitalbank.exceptions.BusinessException;
-import vn.bank.digitalbank.exceptions.DatabaseConnectionException;
-import vn.bank.digitalbank.exceptions.DatabaseOperationException;
-import vn.bank.digitalbank.models.Account;
-
-import vn.bank.digitalbank.services.AccountService;
-import vn.bank.dts.AccountSearchResult;
-
-import java.util.List;
+import org.springframework.web.bind.annotation.*;
+import vn.bank.services.AccountService;
+import vn.bank.datas.AccountServiceResult;
 
 /**
- * Web server receives HTTP request.
- * Spring MVC extracts request data and dispatches the request to the appropriate Controller method.
- * Controller invokes the program's business logic and receives the result.
- * Spring MVC converts the returned Java object into transferable data & write to HTTP response body.
- * Web server sends HTTP response containing data to the UI.
- * This class solves HTTP requests sent to API
+ * This class handles HTTP requests about account.
  */
 
+@CrossOrigin(origins = "http://localhost:63342") //Allow Origin "http://localhost:63342" from browser read response
 @RestController
-// Accept requests from port 63342
-@CrossOrigin(origins = "http://localhost:63342")
+@RequestMapping("/api/accounts")
 public class AccountController {
 
-   // Mapping request about account that have method "GET" & endpoint "/api/accounts"
-    @GetMapping("/api/accounts")
-    public AccountSearchResult getAccounts(
+    /**
+     * Object provides account-related service.
+     */
+
+    private final AccountService accountService;
+
+    /**
+     * Construct an AccountController.
+     *
+     * @param accountService Object AccountService
+     */
+    public AccountController(AccountService accountService) {
+        this.accountService = accountService;
+    }
+
+    /**
+     * Handle account search requests with HTTP method GET & URL parameter "action=searchByCustomerId".
+     * Example: GET /api/accounts?action=searchByCustomerId&customerId=123456789123
+     *
+     * @param customerId ID of customer
+     * @return AccountSearchResult Object contains result
+     */
+
+    @GetMapping(params = "action=searchByCustomerId")
+    public AccountServiceResult searchAccounts(
             @RequestParam String customerId) {
 
-        try {
-            List<Account> accounts = AccountService.getAccountById(customerId);
+            return accountService.getAccountsByCustomerId(customerId);
 
-            return new AccountSearchResult(true,
-                    accounts.isEmpty()
-                            ? "No accounts"
-                            : "Get accounts success",
-                    accounts);
-
-        } catch (DatabaseOperationException |
-                 BusinessException |
-                 DatabaseConnectionException exc) {
-            return new AccountSearchResult(false,
-                    exc.getMessage(),
-                    null);
         }
+
+
+    /**
+     * Handle account search requests with HTTP method GET & URL parameter "action=searchByAccountNumber".
+     * Example: GET /api/accounts?action=searchByAccountNumber&accountNumber=123456
+     *
+     * @param accountNumber Number of account
+     * @return AccountSearchResult Object contains result
+     */
+
+    @GetMapping(params = "action=searchByAccountNumber")
+    public AccountServiceResult getAccount(
+            @RequestParam String accountNumber) {
+
+            return accountService.getAccountByAccountNumber(accountNumber);
+
+        }
+
+
+    /**
+     * Handle account create requests with HTTP method POST & URL parameter "action=create".
+     * Example: POST /api/accounts?action=create&accountNumber=123456&customerId=123456789123
+     *
+     * @param accountNumber Number of account
+     * @param customerId ID of customer
+     * @return AccountSearchResult Object contains result
+     */
+
+    @PostMapping(params = "action=create")
+    public AccountServiceResult createAccount(
+            @RequestParam String accountNumber,
+            @RequestParam String customerId) {
+
+        return accountService.createAccount(accountNumber, customerId);
 
     }
 

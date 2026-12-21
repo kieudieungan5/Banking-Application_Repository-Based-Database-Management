@@ -1,11 +1,21 @@
-// Lấy form nạp tiền
+/**
+ * Create HTTP request, send request to Backend, receive HTTP response,
+ * then update DOM
+ */
+
+/**
+ * Handle deposit request
+ *
+ * @type {HTMLElement}
+ */
+
 const depositForm = document.getElementById("depositForm");
 
-// Bắt sự kiện "submit" (gửi yêu cầu)
+//Listen to a "submit" event on element "depositForm"
 depositForm.addEventListener("submit", async function (event) {
     event.preventDefault();
 
-    // Lấy dữ liệu nạp tiền
+    //Take input from user & create object contains request data
     const depositCustomerId =
         document.getElementById("depositCustomerId").value;
     const depositAccountSource =
@@ -13,19 +23,17 @@ depositForm.addEventListener("submit", async function (event) {
     const depositAmount =
         document.getElementById("depositAmount").value;
 
-    // Tạo đối tượng chứa dữ liệu nạp tiền
     const depositRequest = {
         customerId: depositCustomerId,
         accountSource: depositAccountSource,
         amount: depositAmount
     };
 
-    // Chuyển đối tượng thành định dạng Json
+    //Prepare an HTTP request & send it to host's URL
     const jSonDataDepositRequest = JSON.stringify(depositRequest);
 
-    // Gửi HTTP Request cho Server
-    // Đợi và nhận HTTP Response từ Server
-    const responseDepositRequest = await fetch("http://localhost:8080/api/transactions/deposits", {
+    const responseDepositRequest = await fetch(
+        "http://localhost:8080/api/transactions/deposit", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -33,29 +41,28 @@ depositForm.addEventListener("submit", async function (event) {
         body: jSonDataDepositRequest
     });
 
-    // Chuyển Response thành định dạng Json
+    //Read response's body & convert data to an object
     const resultDepositRequest = await responseDepositRequest.json();
 
+    //Update DOM
     const resultElement = document.getElementById("depositResult");
-
-    // Chuyển dữ liệu sang thẻ
     resultElement.innerHTML = "";
-
     resultElement.textContent = resultDepositRequest.message;
 
 });
 
-// =================================================================
-// Lấy Modal nạp tiền
+/**
+ * Reset modal after close it
+ *
+ * @type {HTMLElement}
+ */
+
 const depositModal = document.getElementById("depositModal");
 
-// Bắt sự kiện khi Modal đã đóng
 depositModal.addEventListener("hidden.bs.modal", function () {
 
-    // Reset trường nhập liệu
     depositForm.reset();
 
-    // Xóa thông báo kết quả cũ
     document.getElementById("depositResult").textContent = "";
 
 });

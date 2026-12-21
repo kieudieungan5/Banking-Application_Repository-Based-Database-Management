@@ -1,107 +1,128 @@
 package vn.bank.controllers;
 
 import org.springframework.web.bind.annotation.*;
-import vn.bank.digitalbank.exceptions.BusinessException;
-import vn.bank.digitalbank.exceptions.DatabaseConnectionException;
-import vn.bank.digitalbank.exceptions.DatabaseOperationException;
-import vn.bank.digitalbank.models.Transaction;
-import vn.bank.digitalbank.models.TransactionResult;
-import vn.bank.digitalbank.services.TransactionService;
-import vn.bank.dts.TransactionHistoryResult;
-import vn.bank.dts.TransactionRequest;
-import vn.bank.dts.TransactionResponse;
-
-import java.util.ArrayList;
-import java.util.List;
+import vn.bank.datas.TransactionRequest;
+import vn.bank.services.TransactionService;
+import vn.bank.datas.TransactionHistoryResult;
+import vn.bank.datas.TransactionServiceResponse;
 
 /**
- * Web server receives HTTP request.
- * Spring MVC extracts request data and dispatches the request to the appropriate Controller method.
- * Controller invokes the program's business logic and receives the result.
- * Spring MVC converts the returned Java object into transferable data & write to HTTP response body.
- * Web server sends HTTP response containing data to the UI.
- * This class solves HTTP requests sent to API
+ * This class handles HTTP requests about transactions.
  */
 
+@CrossOrigin(origins = "http://localhost:63342") //Allow Origin "http://localhost:63342" from browser read response
 @RestController
 // Map all HTTP requests relating to transactions to this base path
 @RequestMapping ("/api/transactions")
-// Accept requests from port 63342
-@CrossOrigin(origins = "http://localhost:63342")
 public class TransactionController {
 
-    // Mapping transfer request that have method "POST" & endpoint "/api/transactions/transfers"
-    @PostMapping("/transfers")
-    public TransactionResponse transfer(
-        @RequestBody TransactionRequest request) {
+    /**
+     * Object provides transaction-related service.
+     */
+    private final TransactionService transactionService;
 
-        TransactionResult result = TransactionService.transfer(
+    /**
+     * Construct an TransactionController.
+     *
+     * @param transactionService Object TransactionService
+     */
+    public TransactionController(TransactionService transactionService) {
+        this.transactionService = transactionService;
+    }
+
+    /**
+     * Handle transfer requests with HTTP method POST
+     * Example: POST /api/transactions/transfer
+     *
+     * @param request The transfer request contains transaction details
+     * @return ransactionServiceResponse Object contains transfer result
+     */
+
+    @PostMapping("/transfer")
+    public TransactionServiceResponse transfer(
+            @RequestBody TransactionRequest request) {
+
+        return transactionService.transfer(
                 request.getCustomerId(),
                 request.getAccountSource(),
                 request.getAccountDestination(),
                 request.getAmount()
         );
 
-        return new TransactionResponse(result.getStatus(),
-                result.getMessage(),
-                result.getTransactionId());
-
     }
 
-    // Mapping withdraw request that have method POST + endpoint "/api/transactions/withdrawals"
-    @PostMapping("/withdrawals")
-    public TransactionResponse withdraw(
+    /**
+     * Handle withdrawal requests with HTTP method POST
+     * Example: POST /api/transactions/withdrawal
+     *
+     * @param request The withdrawal request contains transaction details
+     * @return TransactionResponse Object contains withdrawal result
+     */
+
+    @PostMapping("/withdrawal")
+    public TransactionServiceResponse withdraw(
             @RequestBody TransactionRequest request) {
 
-        TransactionResult result = TransactionService.withdraw(
+        return transactionService.withdraw(
                 request.getCustomerId(),
                 request.getAccountSource(),
                 request.getAmount()
         );
 
-        return new TransactionResponse(result.getStatus(),
-                result.getMessage(),
-                result.getTransactionId());
-
     }
 
-    // Mapping deposit request that have method POST + endpoint "/api/transactions/deposits"
-    @PostMapping("/deposits")
-    public TransactionResponse deposit(
+    /**
+     * Handle deposit requests with HTTP method POST
+     * Example: POST /api/transactions/deposit
+     *
+     * @param request The deposit request contains transaction details
+     * @return TransactionResponse Object contains deposit result
+     */
+
+    @PostMapping("/deposit")
+    public TransactionServiceResponse deposit(
             @RequestBody TransactionRequest request) {
 
-        TransactionResult result = TransactionService.deposit(
+        return transactionService.deposit(
                 request.getCustomerId(),
                 request.getAccountSource(),
                 request.getAmount()
         );
 
-        return new TransactionResponse(result.getStatus(),
-                result.getMessage(),
-                result.getTransactionId());
+    }
+
+    /**
+     * Handle transaction search requests with HTTP method GET & URL parameter "action=getTransactionByCustomerId".
+     * Example: GET /api/transactions?action=getTransactionByCustomerId&customerId=123456789123
+     *
+     * @param customerId ID of customer
+     * @return TransactionHistoryResult Object contains result
+     */
+
+    @GetMapping(params ="action=getTransactionByCustomerId")
+    public TransactionHistoryResult getTransactionHistoryByCustomerId(
+            @RequestParam String customerId) {
+
+            return transactionService.getTransactionByCustomerId(
+                    customerId
+            );
 
     }
 
-    // Mapping getting transactions request that have method GET + endpoint "/api/transactions/histories"
-    @GetMapping("/histories")
-    public TransactionHistoryResult getTransactionHistory(
+    /**
+     * Handle transaction search requests with HTTP method GET & URL parameter "action=getTransactionByAccountNumber".
+     * Example: GET /api/transactions?action=getTransactionByAccountNumber&accountNumber=123456
+     *
+     * @param accountNumber Number of account
+     * @return TransactionHistoryResult Object contains result
+     */
+
+    @GetMapping(params ="action=getTransactionByAccountNumber")
+    public TransactionHistoryResult getTransactionHistoryByAccountNumber(
             @RequestParam String accountNumber) {
 
-        try {
-            List<Transaction> transactions = TransactionService.getTransactionHistory(accountNumber);
-
-            return new TransactionHistoryResult(true,
-                    transactions.isEmpty()
-                            ? "No transaction"
-                            : "Get transaction history success",
-                    transactions);
-        } catch (BusinessException |
-                 DatabaseConnectionException |
-                 DatabaseOperationException exc) {
-            return new TransactionHistoryResult(false,
-                    exc.getMessage(),
-                    null);
-        }
+        return transactionService.getTransactionByAccount(
+                    accountNumber);
 
     }
 

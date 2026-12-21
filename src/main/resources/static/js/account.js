@@ -1,34 +1,48 @@
-// Lấy form tra tài khoản
+/**
+ * Create HTTP request, send request to Backend, receive HTTP response,
+ * then update DOM
+ */
+
+/**
+ * Handle request about getting accounts by customer ID or account number
+ *
+ * @type {HTMLElement}
+ */
 const accountForm = document.getElementById("accountForm");
 
-// Bắt sự kiện "submit" (gửi yêu cầu)
+//Listen to a "submit" event on element "accountForm"
 accountForm.addEventListener("submit", async function (event) {
     event.preventDefault();
 
-    // Lấy dữ liệu yêu cầu tài khoản
-    const requestCustomerId =
-        document.getElementById("customerIdToRequestAccount").value;
+    //Take input from user
+    const customerId =
+        document.getElementById("customerIdToRequestAccount").value.trim();
+    const accountNumber =
+        document.getElementById("accountNumberToRequestAccount").value.trim();
 
-    // Tạo đối tượng chứa dữ liệu yêu cầu tài khoản
-    const accountRequest = {
-        customerId: requestCustomerId
+    //Prepare an HTTP request & send it to host's URL
+    let url;
+
+    if(customerId && !accountNumber){
+        url = `http://localhost:8080/api/accounts?action=searchByCustomerId&customerId=${encodeURIComponent(customerId)}`;
+    } else if(!customerId && accountNumber){
+        url = `http://localhost:8080/api/accounts?action=searchByAccountNumber&accountNumber=${encodeURIComponent(accountNumber)}`;
+    } else if(customerId && accountNumber){
+        alert("Enter customer ID or account number");
+    } else{
+        alert("Enter one search criterion");
     }
 
-    // Tạo URL và truyền ID khách  cần tra cứu
-    const url =
-        `http://localhost:8080/api/accounts?customerId=${encodeURIComponent(accountRequest.customerId)}`;
-
-    // Gửi yêu cầu GET đến Server
-    // Đợi và nhận phản hồi từ Server
     const accountResponse = await fetch(url, {
         method: "GET"
     });
 
+    //Read response's body & convert data to an object
     const result = await accountResponse.json();
 
+    //Update DOM
     const resultElement = document.getElementById("accountsResult");
 
-    // Chuyển dữ liệu sang thẻ
     resultElement.innerHTML = "";
 
     if (!result.success) {
@@ -36,6 +50,7 @@ accountForm.addEventListener("submit", async function (event) {
     } else if (result.accounts.length === 0) {
         resultElement.textContent = result.message;
     } else {
+        resultElement.textContent = result.message;
         let tableHTML = `
         <table class="table table-bordered table-striped mt-3">
             <thead>
@@ -69,16 +84,57 @@ accountForm.addEventListener("submit", async function (event) {
 
 });
 
-// Lấy Modal tra tài khoản
+/**
+ * Handle request about creating new account by customer ID & account number
+ *
+ * @type {HTMLElement}
+ */
+const accountCreationForm = document.getElementById("accountCreationForm");
+
+//Listen to a "submit" event on element "accountCreationForm"
+accountCreationForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    //Take input from user
+    const customerId =
+        document.getElementById("customerIdToCreateAccount").value.trim();
+
+    const accountNumber =
+        document.getElementById("accountNumberToCreateAccount").value.trim();
+
+    //Prepare an HTTP request & send it to host's URL
+    const url = `http://localhost:8080/api/accounts?action=create&accountNumber=`+
+        `${encodeURIComponent(accountNumber)}&customerId=${encodeURIComponent(customerId)}`;
+
+    const accountCreationResponse = await fetch(url, {
+        method: "POST"
+    });
+
+    //Read response's body & convert data to an object
+    const result = await accountCreationResponse.json();
+
+    //Update DOM
+    const resultElement = document.getElementById("accountCreationResult");
+    resultElement.textContent = result.message;
+
+});
+
+/**
+ * Reset modal after close it
+ *
+ * @type {HTMLElement}
+ */
+
 const accountModal = document.getElementById("accountModal");
 
-// Bắt sự kiện khi Modal đã đóng
 accountModal.addEventListener("hidden.bs.modal", function () {
-
-    // Reset trường nhập liệu
     accountForm.reset();
+    document.getElementById("accountCreationResult").textContent = "";
+});
 
-    // Xóa thông báo kết quả cũ
-    document.getElementById("accountsResult").textContent = "";
+const accountCreationModal = document.getElementById("accountCreationModal");
 
+accountCreationModal.addEventListener("hidden.bs.modal", function () {
+    accountCreationForm.reset();
+    document.getElementById("customerCreationResult").textContent = "";
 });

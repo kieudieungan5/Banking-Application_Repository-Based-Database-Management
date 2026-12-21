@@ -1,9 +1,12 @@
 -- ============================================
 -- BANKING DATABASE - SAMPLE DATA
--- Database: digital_bank
+-- Database: digital_bank_test
 -- ============================================
+-- Create DB:
+CREATE DATABASE digital_bank_test;
 
-USE digital_bank;
+-- Start using DB:
+USE digital_bank_test;
 
 -- ============================================
 -- 1. CREATE CUSTOMERS

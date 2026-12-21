@@ -1,19 +1,43 @@
-const historyForm = document.getElementById("historyForm");
+/**
+ * Create HTTP request, send request to Backend, receive HTTP response,
+ * then update DOM
+ */
 
-//=======================================================================================================
+/**
+ * Handle transaction history request
+ *
+ * @type {HTMLElement}
+ */
+
+const historyForm = document.getElementById("historyForm");
 
 historyForm.addEventListener("submit", async function (event) {
     event.preventDefault();
 
-    const requestAccount =
-        document.getElementById("accountToRequestTransactionHistories").value;
+    const customerId =
+        document.getElementById("customerIdToRequestTransactionHistories").value;
+
+    const accountNumber =
+        document.getElementById("accountNumberToRequestTransactionHistories").value;
 
     const transactionHistoriesRequest = {
-        accountNumber: requestAccount
+        customerId: customerId,
+        accountNumber: accountNumber
     };
 
-    const url =
-        `http://localhost:8080/api/transactions/histories?accountNumber=${encodeURIComponent(transactionHistoriesRequest.accountNumber)}`;
+    let url;
+
+    if(customerId && !accountNumber){
+        url = `http://localhost:8080/api/transactions?action=getTransactionByCustomerId`+
+            `&customerId=${encodeURIComponent(transactionHistoriesRequest.customerId)}`;
+    } else if(!customerId && accountNumber){
+        url = `http://localhost:8080/api/transactions?action=getTransactionByAccountNumber`+
+            `&accountNumber=${encodeURIComponent(transactionHistoriesRequest.accountNumber)}`;
+    } else if(customerId && accountNumber){
+        alert("Enter customer ID or account number");
+    } else{
+        alert("Enter one search criterion");
+    }
 
     const responseTransactionHistoriesRequest = await fetch(url, {
         method: "GET"
@@ -27,9 +51,9 @@ historyForm.addEventListener("submit", async function (event) {
 
     if (!result.success) {
         resultElement.textContent = result.message;
-    } else if (result.transactions.length === 0) {
-        resultElement.textContent = result.message;
     } else {
+        resultElement.textContent = result.message;
+        console.log(result);
         let tableHTML = `
         <table class="table table-bordered table-striped mt-3">
             <thead>
@@ -40,6 +64,7 @@ historyForm.addEventListener("submit", async function (event) {
                     <th>Account Destination</th>
                     <th>Amount</th>
                     <th>Status</th>
+                    <th>Time</th>
                 </tr>
             </thead>
             <tbody>
@@ -48,10 +73,10 @@ historyForm.addEventListener("submit", async function (event) {
         result.transactions.forEach(t => {
             tableHTML += `
                 <tr>
-                  <td>${t.id}</td>
-                  <td>${t.type}</td>
-                  <td>${t.accountSource}</td>
-                  <td>${t.accountDestination}</td>
+                  <td>${t.id_trans}</td>
+                  <td>${t.type_trans}</td>
+                  <td>${t.acc_source}</td>
+                  <td>${t.acc_receive}</td>
                   <td>${t.amount}</td>
                   <td>${t.status}</td>
                   <td>${t.time}</td>
@@ -69,13 +94,16 @@ historyForm.addEventListener("submit", async function (event) {
 
 });
 
-//=======================================================================================================
+/**
+ * Reset modal after close it
+ *
+ * @type {HTMLElement}
+ */
+
 const historyModal = document.getElementById("historyModal");
 
 historyModal.addEventListener("hidden.bs.modal", function () {
-
     historyForm.reset();
-
-    document.getElementById("accountResponseResult").textContent = "";
+    document.getElementById("transactionHistoriesResult").textContent = "";
 
 });
